@@ -1,0 +1,39 @@
+# ===== Large / regenerable data (download separately; see data/README.md) =====
+Accelerometer/
+Accelerometer.zip
+*.zip
+dataset_windows.npz
+processed_windows.npz
+split_runs.csv
+index_accelerometer.csv
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# ===== IDE / operating system =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ===== Temporary / scratch output =====
+*.log
+tmp/
+scratch/
+
+# ===== Generated artifacts in the repository root (frozen copies live in results/ and figures/) =====
+/results_6models.csv
+/demo_leak_onset.png
+/label_budget.png
+/shap_global.png
+/shap_single.png
+/rf_importance.png
+
+# NOTE: models/ (about 2 MB, five checkpoint files), figures/*.png and
+# results/*.csv ARE tracked and uploaded on purpose so results are reproducible.

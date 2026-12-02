@@ -1,0 +1,112 @@
+# =====================================================================
+# Single source of truth for all experimental settings.
+# Values here match the source scripts and results/results_6models.csv.
+# This file documents the configuration; the executable scripts read the
+# same values defined at the top of each .py file.
+# =====================================================================
+
+project:
+  title: "Lightweight anomaly detection for water pipeline vibration signals：a fair comparative study of multiple methods"
+  dataset: "LeakTestbed (Mendeley Data V2, DOI 10.17632/xw44wv2g88.2, CC BY 4.0)"
+
+data:
+  n_csv_files: 80            # 2 topologies x 5 leak types x 4 flow rates x 2 channels
+  n_runs: 40                 # each run = one independent recording with A1 + A2
+  channels: ["A1", "A2"]
+  nominal_sample_rate_hz: 51200
+  measured_sample_rate_hz: 25601.64
+  measured_duration_s: [33.97, 40.96]
+  raw_fs_hz: 25600           # value used by the scripts after probing the files
+  target_fs_hz: 2560
+  downsample_factor: 10      # 25600 / 2560
+  anti_alias: "scipy.signal.decimate(zero_phase=True)"
+  fixed_duration_s: 33
+  window_s: 1
+  window_points: 2560
+
+split:
+  level: "independent run (split before windowing; A1/A2 always stay in the same split)"
+  seed: 118
+  ratio: {train: 0.50, validation: 0.25, test: 0.25}
+  n_runs: {train: 20, validation: 10, test: 10}
+  n_normal_runs: {train: 4, validation: 2, test: 2}
+  windows: {train: 1320, validation: 660, test: 660}
+  test_normal_runs: ["BR_NL_Transient", "LO_NL_ND"]
+
+features:
+  n_features: 20
+  time_domain: 14
+  frequency_domain: 6
+  frequency_bands_hz: [[0, 256], [256, 512], [512, 1000], [1000, 1280]]
+  deep_learning_input: "raw 1-D waveform (no handcrafted features)"
+
+threshold:
+  rule: "99th percentile of normal-window scores in the held-out validation set"
+  target_false_positive_rate: 0.01
+  note: "Applied uniformly to all six methods in the final version; never fit on the training set."
+
+models:
+  RMS:
+    type: "rule-based energy threshold (no training)"
+  IsolationForest:
+    n_estimators: 100
+    contamination: "auto"
+    train_on: "normal training windows only"
+  SVM:
+    kernel: "rbf"
+    class_weight: "balanced"
+  RandomForest:
+    n_estimators: 100
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: 1
+  CNN1D:
+    conv_channels: [16, 32, 64]
+    dense: [64, 32]
+    parameters: 11298
+  TCN1D:
+    channels: 16
+    levels: 4
+    kernel: 7
+    dilation: [1, 2, 4, 8]
+    parameters: 1289
+
+training:
+  framework: "PyTorch 2.4.1 (CPU)"
+  optimizer: "Adam"
+  learning_rate: 0.001
+  lr_schedule: "cosine annealing"
+  max_epochs: 60
+  early_stopping_patience: 15
+  batch_size: 32
+  class_weight: "balanced"
+  seeds: [42, 123, 2024]
+  seed_note: "CNN/TCN report the mean over 3 seeds; the saved checkpoint in models/ is seed 42."
+
+label_budget:
+  fractions: [0.10, 0.25, 0.50, 1.00]
+  allocated_by: "run"
+  labeled_runs: {0.10: 2, 0.25: 5, 0.50: 10, 1.00: 20}
+  label_seeds: 3
+  bootstrap_repeats: 200
+
+condition_analysis:
+  group_by: ["topology", "leak_type", "flow_rate"]
+  recall_at_fpr: [0.01, 0.05, 0.10]
+  bootstrap_repeats: 500
+  bootstrap_unit: "independent test run"
+
+demo:
+  script: "07_demo_leak_onset.py"
+  normal_run: "LO_NL_Transient"
+  leak_run: "LO_CC_Transient"
+  channel: "A1"
+  normal_seconds: 5
+  leak_seconds: 10
+  sliding_step_s: 0.25
+  confirm_windows: 2
+  note: "Manually spliced recording for reaction-time demonstration; NOT a real onset detection result."
+
+hardware:
+  target: "NVIDIA RTX A5000 (course-proposed hardware)"
+  actual_execution: "CPU-only laptop, Intel 8th-gen-class Core x86_64; all training and inference timing measured on CPU because models are small."

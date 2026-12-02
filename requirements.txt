@@ -1,0 +1,18 @@
+# Lightweight anomaly detection for water pipeline vibration signals：a fair comparative study of multiple methods
+# Tested with Python 3.9.4 on Windows 10 (CPU-only; no GPU required).
+#
+# If torch is not installed yet, install the CPU-only build first (smaller download):
+#   pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+# Then install the rest:
+#   pip install -r requirements.txt
+
+numpy==2.0.2
+pandas==2.3.3
+scipy==1.13.1
+scikit-learn==1.6.1
+torch==2.4.1
+matplotlib>=3.7,<4.0
+
+# Optional: only needed for 10_shap_explain.py (SHAP global/single-sample plots).
+# The Random-Forest built-in importance plot is generated even without shap.
+shap>=0.44
