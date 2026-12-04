@@ -238,7 +238,7 @@ All main settings are documented in **`configs/experiment_config.yaml`**, includ
 - **Dataset:** Aghashahi, M., Sela, L., and Banks, M. K., “Benchmarking dataset for leak detection and localization in water distribution systems,” *Data in Brief*, 48, 109148, 2023; data: Mendeley Data V2, DOI `10.17632/xw44wv2g88.2`, CC BY 4.0.
 - The Isolation-Forest baseline follows the original method of Liu, Ting, and Zhou (2012); full bibliographic details for all references are listed in the final paper’s References section.
 - **Code attribution:**
-  - *Student-written code:* all source code in this repository was written and assembled for this project.
+  - *Student-written code:* the project scripts in this repository (data indexing, signal probing, preprocessing, feature extraction, the six detectors, label budget, hybrid models, SHAP analysis, condition analysis, and result verification) were written and assembled by the student; they call the open-source libraries listed below, and some sections were drafted and debugged with AI assistance as disclosed in `AI_DISCLOSURE.md`.
   - *Reused libraries:* NumPy, SciPy, pandas, scikit-learn, PyTorch, matplotlib, and SHAP are used under their respective open-source licenses; tested versions are listed in `requirements.txt`.
   - *Reused repositories:* no external code repository was copied into this project.
   - *Modified external code:* no third-party code file was copied or modified; external dependencies are called through their public libraries/frameworks, and their source was not altered.
